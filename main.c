@@ -1,266 +1,352 @@
-// proyecto: Estacion de tren - Indios Verdes
-// Corte de proyecto
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <time.h>
 
-#define MAX 50 // tamaño maximo para arreglos
+#define MAX 50
 
-// Fase 1: Estructura Usuario
 typedef struct {
-char nombre[50];    // nombre del usuario
-char correo[50];    // correo del usuario
-int num_tarjeta;    // numero de tarjeta
-int dias_pasados;   // dias que ha pasado en la estacion
+    char nombre[50];
+    char correo[50];
+    int tarjeta;
+    int dias_pasados;
 } Usuario;
 
-Usuario *lista_usuarios = NULL; // arreglo dinamico para guardar usuarios
-int cantidad_usuarios = 0;      // contador de usuarios registrados
-
-// Fase 2: Lista enlazada de Historial
 typedef struct NodoHistorial {
-    int tarjeta;                  // numero de tarjeta que se registra
-    char fecha[20];              // fecha en que paso la tarjeta
-    struct NodoHistorial *siguiente; // puntero al siguiente nodo
+    int tarjeta;
+    char fecha[20];
+    struct NodoHistorial *siguiente;
 } NodoHistorial;
 
-NodoHistorial *inicio = NULL; // puntero al inicio de la lista, empieza vacio
+Usuario *lista_usuarios = NULL;
+int cantidad_usuarios = 0;
+NodoHistorial *inicio = NULL;
+Usuario pila[MAX];
+int cima = -1;
+int numero_boleto = 1;
 
-// Fase 3: Pila (deshacer registro)
-Usuario pila[MAX]; // arreglo que funciona como pila para guardar usuarios
-int cima = -1;     // indica que la pila esta vacia
+int pila_llena();
+int pila_vacia();
+void agregar_historial(int tarjeta);
+void pasar_tarjeta();
+void pago_boleto();
+void registrar_usuario();
+void ver_usuarios();
+void mostrar_historial();
+void deshacer_registro();
 
-//  para verificar si la pila esta llena
 int pila_llena() {
-return cima >= MAX - 1; // si cima llega al ultimo indice esta llena
+    return cima >= MAX - 1;
 }
 
-//  para verificar si la pila esta vacia
 int pila_vacia() {
-return cima < 0; // si cima es menor que 0 no hay elementos
+    return cima < 0;
 }
 
-// FASE 1: PASAR TARJETA 
+void agregar_historial(int tarjeta) {
+    NodoHistorial *nuevo = (NodoHistorial*)malloc(sizeof(NodoHistorial));
+    nuevo->tarjeta = tarjeta;
+    
+time_t ahora = time(NULL);
+strftime(nuevo->fecha, sizeof(nuevo->fecha), "%d/%m/%Y", localtime(&ahora));
+    
+nuevo->siguiente = NULL;
+    
+if (inicio == NULL) {
+inicio = nuevo;
+    } else {
+        NodoHistorial *temp = inicio;
+        while (temp->siguiente != NULL) {
+            temp = temp->siguiente;
+        }
+        temp->siguiente = nuevo;
+    }
+printf("historial registrado.\n\n");
+}
+
 void pasar_tarjeta() {
-    int tarjeta; // variable para guardar el numero de tarjeta
-
-printf("PASAR TARJETA\n");
-printf("numero de tarjeta: ");
-scanf("%d", &tarjeta); // lee el numero de tarjeta
-printf("tarjeta leida.\n"); // mensaje de confirmacion
+    int tarjeta;
+printf("NUMERO DE TARJETA : ");
+scanf("%d", &tarjeta);
+    
+while (tarjeta < 10000 || tarjeta > 99999) {
+printf("error: debe ser de 5 numeros. Intenta de nuevo: ");
+scanf("%d", &tarjeta);
+}
+    
+printf("tarjeta leida.\n\n");
+    
+printf("---------------------------------\n");
+printf("    ESTACION INDIOS VERDES\n");
+printf("NUMERO DE TARJETA: %d\n", tarjeta);
+printf("NUMERO DE BOLETO:  #%d\n", numero_boleto++);
+printf("TREN:  1\n");
+printf("---------------------------------\n\n");
+    
+    agregar_historial(tarjeta);
 }
 
-//FASE 1: REGISTRAR USUARIO 
-void registrar_usuario() {
-// realloc: aumenta el tamaño del arreglo dinamico para un usuario mas
-lista_usuarios = (Usuario*)realloc(lista_usuarios, (cantidad_usuarios + 1) * sizeof(Usuario));
-Usuario *u = &lista_usuarios[cantidad_usuarios];
+void pago_boleto() {
+    int num_boleto, destino;
+    float precio, pago, cambio, falta;
+    
+printf("---------------------\n");
+printf("   PAGO DE BOLETO\n");
+printf("---------------------\n");
+    
+printf("NUMERO DE BOLETO: ");
+scanf("%d", &num_boleto);
+    
+if (num_boleto < 1 || num_boleto >= numero_boleto) {
+printf("\nNO ESTA EN EXISTENCIA\n");
+printf("1. intentar de nuevo\n");
+printf("0. salir\n");
+printf("ELIGE UNA OPCION: ");
+int op;
+scanf("%d", &op);
+if (op == 1) {
+pago_boleto();
+} else {
+printf("Saliendo...\n\n");
+}
+    return;
+}
+    
+printf("\nDESTINOS:\n");
+printf("1 - ajolote    $30\n");
+printf("2 - mamut      $40\n");
+printf("3 - quetzal    $50\n");
+printf("0 - salir\n");
+    
+printf("\nELIGE DESTINO: ");
+scanf("%d", &destino);
+    
+if (destino == 0) {
+printf("Saliendo.\n\n");
+    return;
+}
+    
+while (destino < 1 || destino > 3) {
+printf("opcion no valida. elige 1, 2, 3 o 0 para salir: ");
+scanf("%d", &destino);
+if (destino == 0) {
+printf("saliendo.\n\n");
+    return;
+}
+}
+    
+switch(destino) {
+case 1: precio = 30.00; break;
+case 2: precio = 40.00; break;
+case 3: precio = 50.00; break;
+}
+    
+printf("\nEL PRECIO ES: $%.2f\n", precio);
+    
+do {
+printf("PAGO: $");
+scanf("%f", &pago);
+ 
+if (pago < precio) {
+falta = precio - pago;
+printf("faltan: $%.2f. por favor complete el pago.\n", falta);
+}
+} while (pago < precio);
+    
+if (pago == precio) {
+printf("\ngracias por su pago! disfrute su viaje.\n\n");
+} else {
+cambio = pago - precio;
+printf("\nsu cambio es: $%.2f\n", cambio);
+printf("gracias por su pago! disfrute su viaje.\n\n");
+}
+}
 
-printf("REGISTRAR DATOS \n");
+void registrar_usuario() {
+    lista_usuarios = (Usuario*)realloc(lista_usuarios, (cantidad_usuarios + 1) * sizeof(Usuario));
+    Usuario *u = &lista_usuarios[cantidad_usuarios];
 
 printf("NOMBRE: ");
-getchar(); // limpia el salto de linea que dejo el scanf
-fgets(u->nombre, 50, stdin); // lee el nombre completo
-u->nombre[strcspn(u->nombre, "\n")] = 0; // quita el salto de linea
+getchar();
+fgets(u->nombre, 50, stdin);
+u->nombre[strcspn(u->nombre, "\n")] = 0;
 
 printf("CORREO: ");
-fgets(u->correo, 50, stdin);
-u->correo[strcspn(u->correo, "\n")] = 0;
+scanf("%s", u->correo);
+    
+while (strchr(u->correo, '@') == NULL) {
+printf("error: el correo debe contener @\n");
+printf("CORREO: ");
+scanf("%s", u->correo);
+}
 
-printf("NUMERO DE TARJETA: ");
-scanf("%d", &u->num_tarjeta);
+printf("NUMERO DE TARJETA ,INGRESA 5 NUMEROS: ");
+scanf("%d", &u->tarjeta);
+    
+while (u->tarjeta < 10000 || u->tarjeta > 99999) {
+printf("error: debe ser de 5 digitos. intenta de nuevo: ");
+scanf("%d", &u->tarjeta);
+}
 
 printf("DIAS QUE HAS PASADO: ");
 scanf("%d", &u->dias_pasados);
+    
+while (u->dias_pasados < 0) {
+printf("error: los dias no pueden ser negativos. intenta de nuevo: ");
+scanf("%d", &u->dias_pasados);
+}
 
-// guarda el nuevo usuario en la pila para poder deshacerlo
 if (!pila_llena()) {
 pila[cima + 1] = *u;
 cima++;
+} else {
+printf("pila llena, no se pudo registrar.\n");
 }
 
-cantidad_usuarios++; // aumenta el contador de usuarios
-printf("Usuario registrado correctamente.\n");
+cantidad_usuarios++;
+printf("usuario registrado correctamente.\n\n");
 }
 
-//  FASE 1: VER USUARIOS / GESTIONAR REPORTES 
 void ver_usuarios() {
-printf(" GESTION REPORTES ===\n");
-
-// revisa si no hay usuarios registrados
+printf("-----GESTION DE REPORTES -----\n");
 if (cantidad_usuarios == 0) {
-printf("Sin registros.\n");
-return;
+printf("sin registros.\n\n");
+    return;
 }
-
-// ciclo for: recorre todo el arreglo dinamico
+    
 for (int i = 0; i < cantidad_usuarios; i++) {
-printf("usuario %d:\n", i + 1);
+printf("\nusuario N°%d\n", i + 1);
 printf("nombre: %s\n", lista_usuarios[i].nombre);
 printf("correo: %s\n", lista_usuarios[i].correo);
-printf("tarjeta: %d\n", lista_usuarios[i].num_tarjeta);
-printf("dias: %d\n\n", lista_usuarios[i].dias_pasados);
-    }
+printf("tarjeta: %d\n", lista_usuarios[i].tarjeta);
+printf("dias: %d\n", lista_usuarios[i].dias_pasados);
+}
+printf("\n");
 }
 
-//FASE 2: AGREGAR AL HISTORIAL 
-void agregar_historial(int tarjeta) {
-// malloc: reserva memoria para un nuevo nodo
-NodoHistorial *nuevo = (NodoHistorial*)malloc(sizeof(NodoHistorial));
-
-nuevo->tarjeta = tarjeta;
-strcpy(nuevo->fecha, "08/11/2026"); // copia la fecha fija
-nuevo->siguiente = NULL; // el nuevo nodo no apunta a nada
-
-// si la lista esta vacia el nuevo nodo pasa a ser el primero
-if (inicio == NULL) {
-inicio = nuevo;
-} else {
-NodoHistorial *temp = inicio;
-// recorre hasta llegar al ultimo nodo
-while (temp->siguiente != NULL) {
-temp = temp->siguiente;
-}
-temp->siguiente = nuevo; // agrega el nodo al final
-}
-}
-
-// FASE 2: MOSTRAR HISTORIAL 
 void mostrar_historial() {
-printf("VER HISTORIAL \n");
-
-// si la lista esta vacia muestra mensaje y sale
+printf("---- VER HISTORIAL ----\n");
 if (inicio == NULL) {
-printf("Sin registros en el historial.\n");
-return;
+printf("sin registros en el historial.\n\n");
+    return;
 }
-
-NodoHistorial *temp = inicio; // empieza desde el primer nodo
-int i = 1; // contador para numerar registros
-
-// recorre toda la lista hasta llegar al final (NULL)
+    
+    NodoHistorial *temp = inicio;
+    int i = 1;
 while (temp != NULL) {
 printf("%d. tarjeta: %d | fecha: %s\n", i, temp->tarjeta, temp->fecha);
-temp = temp->siguiente; // avanza al siguiente nodo
-i++; // aumenta el contador
+temp = temp->siguiente;
+i++;
 }
+printf("\n");
 }
 
-// FASE 3: DESHACER ULTIMO REGISTRO (PILA) 
 void deshacer_registro() {
-// primero verifica si hay algo que deshacer
 if (pila_vacia()) {
-printf("nada que deshacer.\n");
+printf("nada que deshacer.\n\n");
     return;
 }
 
-// muestra el usuario que se va a eliminar
 printf("deshacer: %s\n", pila[cima].nombre);
-cima--; // bajamos la cima, el ultimo elemento ya no esta en la pila
-cantidad_usuarios--; // reduce el contador de usuarios
+    
+    cantidad_usuarios--;
+    cima--;
+    
+if (cantidad_usuarios > 0) {
+lista_usuarios = (Usuario*)realloc(lista_usuarios, cantidad_usuarios * sizeof(Usuario));
+} else {
+free(lista_usuarios);
+lista_usuarios = NULL;
+}
+    
+printf("registro eliminado.\n\n");
 }
 
-//  MENU PRINCIPAL 
 int main() {
-int opcion; // variable para guardar la opcion que elija el usuario
-
-printf("\n");
-printf("     ESTACION DE TREN\n");
-printf("     INDIOS VERDES\n");
-printf("\n");
-
-// ciclo principal del menu, se repite hasta que el usuario elija salir
+    int opcion;
+    printf("\n    ESTACION DE TREN   INDIOS VERDES\n\n");
+    
 do {
-printf("\n===== MENU =====\n");
-printf("1. ¿tienes tarjeta?        <- Fase 1\n");
-printf("2. pasar numero de tarjeta <- Fase 1\n");
-printf("3. registrarse             <- Fase 1\n");
-printf("4. gestionar reportes     <- Fase 1\n");
-printf("5. ver historial           <- Fase 2\n");
-printf("6. deshacer ultimo registro<- Fase 3\n");
+printf("======MENU =====\n");
+printf("1. ¿tienes tarjeta?\n");
+printf("2. pasar numero de tarjeta para obtener boleto\n");
+printf("3. pago de boleto\n");
+printf("4. registrarse\n");
+printf("5. gestionar reportes\n");
+printf("6. ver historial\n");
+printf("7. deshacer ultimo registro\n");
 printf("0. salir\n");
-
-printf("ELIGE UNA OPCION: "); //pedi al usuario que elija una opcion
+printf("ELIGE UNA OPCION: ");
 scanf("%d", &opcion);
+printf("\n");
 
-//  OPCION 1: ¿TIENES TARJETA? 
-if (opcion == 1) {
-int r; //variable para guardar la respuesta ,1=si ,0=no
-printf("\n¿tienes tarjeta?\n1. Si\n0. No\nElige: ");
+switch(opcion) {
+case 1: {
+int r;
+printf("¿tienes tarjeta? (1.SI  0.NO): ");
 scanf("%d", &r);
-
-// si dice si, llama a la funcion para pasar su tarjeta
 if (r == 1) {
-pasar_tarjeta();
+int tarjeta;
+printf("NUMERO DE TARJETA: ");
+scanf("%d", &tarjeta);
+while (tarjeta < 10000 || tarjeta > 99999) {
+printf("error: debe ser de 5 digitos. intenta de nuevo: ");
+scanf("%d", &tarjeta);
 }
-// si dice no, pregunta si quiere registrarse
-else {
-int reg;
-printf("¿quieres registrarte? 1.SI  0.NO: ");
-scanf("%d", &reg);
+printf("tarjeta leida.\n\n");
 
-// si dice que si llama a registrar_usuario
+printf("---------------------------------\n");
+printf("    ESTACION INDIOS VERDES\n");
+printf("NUMERO DE TARJETA: %d\n", tarjeta);
+printf("NUMERO DE BOLETO:  #%d\n", numero_boleto++);
+printf("TREN:  1\n");
+printf("---------------------------------\n\n");
+ 
+agregar_historial(tarjeta);
+} else {
+int reg;
+printf("¿quieres registrarte? (1.SI  0.NO): ");
+scanf("%d", &reg);
 if (reg == 1) {
 registrar_usuario();
-}
-// si dice que no muestra mensaje y sale de esta opcion
-else {
-printf("saliendo.\n");
- }
+} else {
+printf("saliendo.\n\n");
 }
 }
-
-// OPCION 2: PASAR TARJETA 
-else if (opcion == 2) {
-// llama a la funcion pasar_tarjeta directamente desde el menu
+break;
+}
+case 2:
 pasar_tarjeta();
-}
-//  OPCION 3: REGISTRARSE (FASE 1) 
-else if (opcion == 3) {
-    
-// opcion 3, registra un nuevo usuario
+break;
+case 3:
+pago_boleto();
+break;
+case 4:
 registrar_usuario();
-}
-//OPCION 4: GESTIONAR REPORTES 
-else if (opcion == 4) {
-// opcion 4, ver todos los usuarios registrados
+break;
+case 5:
 ver_usuarios();
-}
-
-// OPCION 5: VER HISTORIAL 
-else if (opcion == 5) {
-// opcion 5, muestra el historial de tarjetas
+break;
+case 6:
 mostrar_historial();
-}
-
-//  OPCION 6: DESHACER REGISTRO 
-else if (opcion == 6) {
-// opcion 6, elimina el ultimo registro
- deshacer_registro();
-}
-
-//  OPCION 0: SALIR + LIBERAR MEMORIA 
-else if (opcion == 0) {
-// libera la memoria dinamica del arreglo de usuarios
+break;
+case 7:
+deshacer_registro();
+break;
+case 0:
 free(lista_usuarios);
-
-// recorre y liberamos cada nodo del historial
 while (inicio != NULL) {
 NodoHistorial *temp = inicio;
 inicio = inicio->siguiente;
-free(temp); // libera el nodo guardado
+free(temp);
 }
 printf("memoria liberada. adios.\n");
+break;
+default:
+printf("opción no valida.\n\n");
+break;
 }
-
-//  OPCION INVALIDA 
-else {
-// muestra mensaje si el usuario escribe algo que no es una opcion del menu
-printf("opcion no valida.\n");
-}
-// el menu se repite mientras no elija la opcion 0 salir
 } while (opcion != 0);
-
-    return 0; // programa termina correctamente
+    
+    return 0;
 }
-
