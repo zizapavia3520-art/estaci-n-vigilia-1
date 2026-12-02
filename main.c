@@ -259,7 +259,7 @@ printf("\n0. salir\n");
 printf("ELIGE UNA OPCION: ");
 scanf("%d", &op);
 } while (op != 0);
-printf("saliendo...\n\n");
+printf("saliendo.\n\n");
 }
 
 void mostrar_historial() {
@@ -281,7 +281,7 @@ printf("\n0. salir\n");
 printf("ELIGE UNA OPCION: ");
 scanf("%d", &op);
 } while (op != 0);
-printf("saliendo...\n\n");
+printf("saliendo.\n\n");
 }
 
 void deshacer_registro() {
@@ -393,6 +393,33 @@ break;
     
     return 0;
 }
+
+
+
+
+
+
+
+
+
+
+ 
+
+
+
+
+
+
+
+
+
+
+
+
+ 
+
+
+
 
 
 
