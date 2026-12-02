@@ -15,7 +15,7 @@ registrar usuarios,gestionar reportes y para pasar tarjeta
 fase 2(lista enlazada)
 almacenar y mostrar el historial de tarjitas
 fase 3 ( pila)
-hacer fila,llama a la siguiente persona,deshacer registro
+el ultimo en entrar es el primero en salir,deshacer registro
 
 ##archivos del proyecto
 -main.c
